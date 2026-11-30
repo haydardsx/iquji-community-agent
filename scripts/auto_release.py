@@ -3,11 +3,14 @@ import argparse
 import os
 from pathlib import Path
 import subprocess
+import sys
 
 from release_version import package_version
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / ".github/scripts"))
+from release_branch import merged_release
 REPOSITORY = "haydardsx/iquji-community-agent"
 
 
@@ -26,6 +29,8 @@ def verify():
     head, tag = checked_tag()
     if os.environ.get("GITHUB_REF") != "refs/tags/" + tag or run("git", "rev-parse", tag + "^{commit}") != head:
         raise ValueError("标签、版本和已合并提交必须一致。")
+    if not merged_release(head, tag[1:]):
+        raise ValueError("发布提交必须来自同版本的发布分支。")
 
 
 def published_tags():
@@ -37,10 +42,13 @@ def plan():
     if os.environ.get("GITHUB_REF") != "refs/heads/main":
         raise ValueError("发布入口需要 main。")
     head, tag = checked_tag()
+    if not merged_release(head, tag[1:]):
+        return "skip", tag
     if not run("git", "tag", "--list", tag):
         return "create", tag
     tagged = run("git", "rev-parse", tag + "^{commit}")
-    run("git", "merge-base", "--is-ancestor", tagged, head)
+    if tagged != head:
+        raise ValueError("同名标签指向不同的发布提交。")
     return ("complete" if tag in published_tags() else "resume"), tag
 
 

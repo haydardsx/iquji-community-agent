@@ -38,7 +38,8 @@ class StagedCheckTests(unittest.TestCase):
         self.git("init", "--quiet", "--template=", "--initial-branch=feat/staged-checks")
         self.git("config", "user.name", "IQuji Community")
         self.git("config", "user.email", "community@iqu.lol")
-        for name in ("scripts/check_staged.py", ".github/scripts/check_subjects.py", ".github/scripts/community_guard.py"):
+        for name in ("scripts/check_staged.py", ".github/scripts/check_subjects.py",
+                     ".github/scripts/community_guard.py", ".github/scripts/release_branch.py"):
             destination = self.repo / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, destination)
@@ -114,7 +115,7 @@ class StagedCheckTests(unittest.TestCase):
         self.git("commit", "--quiet", "-m", "test(test): verify the pull request")
         head = self.git("rev-parse", "HEAD").stdout.strip()
         path = self.repo / "event.json"
-        event = {"pull_request": {"base": {"sha": base}, "head": {"ref": "test/staged-checks", "sha": head},
+        event = {"pull_request": {"base": {"ref": "main", "sha": base}, "head": {"ref": "test/staged-checks", "sha": head},
                                  "title": "test(test): verify the pull request"}}
         environment = dict(self.env, GITHUB_EVENT_PATH=str(path))
         command = (sys.executable, ".github/scripts/check_subjects.py", "--pull-request")

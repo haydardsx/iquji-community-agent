@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 from community_guard import check_text
+from release_branch import release_version
 
 
 TYPES = "feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert"
@@ -41,7 +42,8 @@ def git(*args):
 
 def check_pull_request(event):
     pull = event["pull_request"]
-    check_branch(pull["head"]["ref"])
+    if pull["base"]["ref"] != "main" or not release_version(pull["head"]["ref"]):
+        check_branch(pull["head"]["ref"])
     check_subject(pull["title"])
     base, head = pull["base"]["sha"], pull["head"]["sha"]
     if not all(re.fullmatch(r"[a-f0-9]{40}", revision) for revision in (base, head)):
