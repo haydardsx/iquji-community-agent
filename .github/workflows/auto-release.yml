@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: agent-release-planner
@@ -35,6 +36,10 @@ jobs:
         run: python3 scripts/auto_release.py plan
 
   check:
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: read
     needs: plan
     if: needs.plan.outputs.action == 'create'
     uses: ./.github/workflows/ci.yml
@@ -57,8 +62,9 @@ jobs:
         run: |
           set -euo pipefail
           api="repos/$GITHUB_REPOSITORY"
-          gh api "$api/commits/$GITHUB_SHA/pulls" | jq -e --arg head "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" '
+          gh api "$api/commits/$GITHUB_SHA/pulls" | jq -e --arg head "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" --arg branch "release/${TAG#v}" '
             any(.[]; .merged_at != null and .merge_commit_sha == $head and
+                .head.repo.full_name == $repo and .head.ref == $branch and
                 .base.ref == "main" and .base.repo.full_name == $repo)' >/dev/null
           for manifest in Cargo.toml protocol/Cargo.toml; do
             gh api -H 'Accept: application/vnd.github.raw+json' "$api/contents/$manifest?ref=$GITHUB_SHA" > "$RUNNER_TEMP/${manifest//\//-}"
