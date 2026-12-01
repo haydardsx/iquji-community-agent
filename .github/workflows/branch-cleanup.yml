@@ -1,7 +1,7 @@
 name: Clean up merged development branches
 on:
   workflow_run:
-    workflows: [Community Web CI, Community Agent CI]
+    workflows: [Community Agent CI]
     types: [completed]
 permissions: {}
 env:
@@ -9,8 +9,9 @@ env:
 jobs:
   cleanup:
     if: >-
+      github.event.workflow_run.workflow_id == 425025794 &&
       github.ref == 'refs/heads/main' && github.ref_protected &&
-      (github.repository == 'haydardsx/iquji-community-web' || github.repository == 'haydardsx/iquji-community-agent') &&
+      github.repository == 'haydardsx/iquji-community-agent' &&
       !github.event.repository.private && github.event.workflow_run.head_repository.full_name == github.repository &&
       github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' &&
       startsWith(github.event.workflow_run.head_branch, 'release/')
