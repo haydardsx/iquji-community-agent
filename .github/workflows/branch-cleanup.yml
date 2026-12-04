@@ -1,68 +1,39 @@
 name: Clean up merged development branches
 on:
-  workflow_run:
-    workflows: [Community Agent CI]
-    types: [completed]
+  pull_request_target:
+    branches: ['release/**']
+    types: [closed]
+
 permissions: {}
-env:
-  CONTROL_REVISION: ${{ vars.VERIFIED_CONTROL_REVISION }}
+
 jobs:
   cleanup:
     if: >-
-      github.event.workflow_run.workflow_id == 425025794 &&
-      github.ref == 'refs/heads/main' && github.ref_protected &&
-      github.repository == 'haydardsx/iquji-community-agent' &&
-      !github.event.repository.private && github.event.workflow_run.head_repository.full_name == github.repository &&
-      github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' &&
-      startsWith(github.event.workflow_run.head_branch, 'release/')
+      github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.repo.full_name == github.repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    environment: candidate-promotion
+    permissions:
+      contents: write
+    env:
+      SOURCE: ${{ github.event.pull_request.head.ref }}
+      TARGET: ${{ github.event.pull_request.base.ref }}
+      MERGED_HEAD: ${{ github.event.pull_request.head.sha }}
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - &reader
-        id: reader
-        name: Open review materials
-        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
-        with:
-          app-id: ${{ vars.MATERIAL_APP_ID }}
-          private-key: ${{ secrets.MATERIAL_APP_KEY }}
-          owner: ${{ github.repository_owner }}
-          permission-contents: read
-      - &control
-        name: Load verification tools
-        shell: bash
-        env:
-          GH_TOKEN: ${{ steps.reader.outputs.token }}
-          CONTROL_REPO: ${{ secrets.CONTROL_REPOSITORY }}
-          INTAKE_REPO: ${{ secrets.INTAKE_REPOSITORY }}
-          REVISION_SIGNATURE: ${{ vars.CONTROL_REVISION_SIGNATURE }}
+      - name: Delete a development branch at its merged revision
         run: |
           set -euo pipefail
-          umask 077
-          [[ "$CONTROL_REVISION" =~ ^[0-9a-f]{40}$ && "$CONTROL_REPO" =~ ^haydardsx/[a-zA-Z0-9_.-]+$ ]]
-          [[ "$INTAKE_REPO" != "$CONTROL_REPO" && "$INTAKE_REPO" =~ ^haydardsx/[a-zA-Z0-9_.-]+$ ]]
-          [[ -n "$REVISION_SIGNATURE" ]]
-          printf '%s\n' 'community-review namespaces="iquji-community-control-v1" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ8hRz2GqVRt+bGiRQtTPB/1S0uiWyoriYkf577/tlKa' > "$RUNNER_TEMP/control-signers"
-          printf '%s' "$REVISION_SIGNATURE" | base64 --decode > "$RUNNER_TEMP/control.sig"
-          printf '%s' "$CONTROL_REVISION" | ssh-keygen -Y verify -f "$RUNNER_TEMP/control-signers" -I community-review -n iquji-community-control-v1 -s "$RUNNER_TEMP/control.sig" >/dev/null 2>&1
-          gh api installation/repositories 2>/dev/null | jq -e --arg control "$CONTROL_REPO" --arg intake "$INTAKE_REPO" '
-            .total_count == 2 and (.repositories | all(.private)) and
-            ([.repositories[].full_name] | sort) == ([$control, $intake] | sort)
-          ' >/dev/null
-          git init -q "$RUNNER_TEMP/control"
-          git -C "$RUNNER_TEMP/control" -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch -q --no-tags --depth=1 "https://github.com/$CONTROL_REPO.git" "$CONTROL_REVISION" >/dev/null 2>&1
-          [[ "$(git -C "$RUNNER_TEMP/control" rev-parse FETCH_HEAD)" == "$CONTROL_REVISION" ]]
-          git -C "$RUNNER_TEMP/control" -c core.hooksPath=/dev/null checkout -q --detach "$CONTROL_REVISION" >/dev/null 2>&1
-      - id: app
-        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
-        with:
-          app-id: ${{ vars.PROMOTION_APP_ID }}
-          private-key: ${{ secrets.PROMOTION_APP_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: ${{ github.event.repository.name }}
-      - name: Remove the merged development branch
-        shell: bash
-        env:
-          GH_TOKEN: ${{ steps.app.outputs.token }}
-        run: |
-          python3 "$RUNNER_TEMP/control/gates/lifecycle.py" --target "$GITHUB_REPOSITORY" after-ci
+          stable='(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
+          [[ "$TARGET" =~ ^release/$stable$ ]]
+          [[ "$SOURCE" =~ ^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)/[a-z0-9]+(-[a-z0-9]+)*$ ]]
+          [[ ${#SOURCE} -le 64 && "$MERGED_HEAD" =~ ^[a-f0-9]{40}$ ]]
+          git init --bare --quiet deletion.git
+          cd deletion.git
+          gh auth setup-git
+          url="https://github.com/$GITHUB_REPOSITORY.git"
+          ref="refs/heads/$SOURCE"
+          current=$(git ls-remote --refs "$url" "$ref")
+          if [[ "$current" == "$MERGED_HEAD"$'\t'"$ref" ]]; then
+            git push --force-with-lease="$ref:$MERGED_HEAD" "$url" ":$ref"
+          fi

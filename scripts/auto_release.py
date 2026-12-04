@@ -11,6 +11,7 @@ from release_version import package_version
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".github/scripts"))
 from release_branch import merged_release
+from release_notes import release_notes
 REPOSITORY = "haydardsx/iquji-community-agent"
 
 
@@ -31,6 +32,7 @@ def verify():
         raise ValueError("标签、版本和已合并提交必须一致。")
     if not merged_release(head, tag[1:]):
         raise ValueError("发布提交必须来自同版本的发布分支。")
+    release_notes(ROOT / "CHANGELOG.md", tag)
 
 
 def published_tags():
@@ -58,7 +60,7 @@ def complete():
     if tag in published_tags():
         return
     run("gh", "release", "create", tag, "--repo", REPOSITORY, "--verify-tag",
-        "--title", tag, "--notes", "Published the agent library, CLI and wire protocol on crates.io.")
+        "--title", tag, "--notes", release_notes(ROOT / "CHANGELOG.md", tag))
 
 
 if __name__ == "__main__":

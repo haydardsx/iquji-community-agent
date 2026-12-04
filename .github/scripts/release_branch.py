@@ -38,7 +38,11 @@ def maintenance(base, head):
         if not {before, after} <= {b"100644", b"100755", b"000000"}:
             return False
         path = filename.decode("utf-8")
-        if path not in GOVERNANCE and not (
+        test = (
+            path.startswith(("test/", "tests/")) or
+            re.search(r"(?:^|/)(?:test_[^/]+\.py|[^/]+(?:\.test\.[^/]+|_test\.go))$", path)
+        )
+        if path not in GOVERNANCE and not (test or
             path.endswith(".md") and ("/" not in path or path.startswith("docs/"))
             or path.startswith(".github/scripts/") and path.endswith(".py")
             or path.startswith(".github/workflows/") and path.endswith((".yml", ".yaml"))
