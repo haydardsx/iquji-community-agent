@@ -26,7 +26,6 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-      statuses: read
     if: github.event.repository.private == false && startsWith(github.ref, 'refs/tags/v')
     uses: ./.github/workflows/ci.yml
   publish:

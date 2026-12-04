@@ -23,6 +23,7 @@ class ReleaseTagTests(unittest.TestCase):
                  "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-m", "chore: create fixture")
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
         self.git("tag", "v0.2.0")
+        (self.directory / "CHANGELOG.md").write_text("## [0.2.0]\n\n- Fixture change.\n", encoding="utf-8")
 
     def git(self, *args):
         return subprocess.run(["git", *args], cwd=self.directory, check=True, capture_output=True)
