@@ -48,7 +48,7 @@ jobs:
     if: needs.plan.outputs.action == 'create'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: release-control
+    environment: candidate-promotion
     permissions:
       contents: read
       pull-requests: read
@@ -83,8 +83,8 @@ jobs:
       - id: tag-token
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         with:
-          app-id: ${{ vars.RELEASE_APP_ID }}
-          private-key: ${{ secrets.RELEASE_APP_KEY }}
+          app-id: ${{ vars.PROMOTION_APP_ID }}
+          private-key: ${{ secrets.PROMOTION_APP_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: iquji-community-agent
           permission-contents: write
