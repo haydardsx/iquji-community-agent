@@ -8,7 +8,7 @@ import sys
 
 
 EXPECTED_ROOT = {
-    ".gitignore", ".repository.json", "Cargo.lock", "Cargo.toml", "LICENSE",
+    ".gitignore", ".repository.json", "Cargo.lock", "Cargo.toml", "CHANGELOG.md", "LICENSE",
     "README.md", "README.zh-CN.md", "config.example.json", "rust-toolchain.toml",
 }
 TEXT_TYPES = {".rs", ".json", ".toml", ".py", ".yml", ".md", ".lock"}

@@ -5,17 +5,19 @@
 IQuji Community Agent 提供 Rust 库和命令行工具，供开发者在应用或脚本中接入本机已配置的代码代理。可检查代理是否可用、查询能力并提交提示词，通过 Agent Client Protocol（ACP）、Codex CLI 或 DeepSeek Harness 适配器通信。若适配器支持流式输出，可逐段读取回复。
 
 ```sh
-cargo install iquji-community-agent --version 0.2.0 --locked
+cargo install iquji-community-agent --version 0.3.0 --locked
 ```
 
 参考[示例配置](config.example.json)创建 `agents.json`，填写工作目录和代理可执行文件的绝对路径。在 macOS 或 Linux 上，先限制配置文件的访问权限，再扫描代理。
 
 ```sh
 chmod 600 agents.json
-iquji-shared-agent --config "$PWD/agents.json" scan
+iquji-community-agent --config "$PWD/agents.json" scan
 ```
 
 只需读写协议消息时，可使用 [iquji-community-agent-wire](protocol/README.zh-CN.md)。
+
+Rust 库的模块名为 `iquji_shared_agent`。
 
 使用 Rust 1.97.1 运行 `cargo test --workspace --locked`。本项目以 [MIT 许可证](LICENSE)发布。
 

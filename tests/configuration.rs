@@ -17,7 +17,7 @@ fn write(path: &Path, text: &str) {
     private_mode(path, 0o600);
 }
 fn command(fixture: &Fixture, kind: &str) -> std::process::Command {
-    let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_iquji-shared-agent"));
+    let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_iquji-community-agent"));
     command
         .args(["--config", fixture.config.to_str().unwrap(), kind])
         .env_clear()

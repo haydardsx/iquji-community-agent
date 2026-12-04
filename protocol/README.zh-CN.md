@@ -6,7 +6,7 @@
 
 ```toml
 [dependencies]
-iquji-community-agent-wire = "=0.2.0"
+iquji-community-agent-wire = "=0.3.0"
 ```
 
 Rust 模块名为 `iquji_agent_wire`，可用 `decode_turn_request` 解析传入的请求。本项目以 [MIT 许可证](LICENSE)发布。

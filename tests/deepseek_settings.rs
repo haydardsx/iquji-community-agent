@@ -34,7 +34,7 @@ fn fixture(explicit: bool) -> Fixture {
 }
 
 fn inspect(fixture: &Fixture) -> Value {
-    let output = std::process::Command::new(env!("CARGO_BIN_EXE_iquji-shared-agent"))
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_iquji-community-agent"))
         .args([
             "--config",
             fixture.config.to_str().unwrap(),
