@@ -5,17 +5,19 @@
 IQuji Community Agent is a Rust library and CLI for developers connecting applications or scripts to coding agents already configured on their machine. Check which agents are available, inspect their capabilities, and send prompts through the Agent Client Protocol (ACP) or adapters for Codex CLI and DeepSeek Harness. Adapters that support streaming deliver response updates as they arrive.
 
 ```sh
-cargo install iquji-community-agent --version 0.2.0 --locked
+cargo install iquji-community-agent --version 0.3.0 --locked
 ```
 
 Create `agents.json` from [the example](config.example.json) and set absolute paths for the workspace and the agent executable. On macOS or Linux, restrict access before scanning.
 
 ```sh
 chmod 600 agents.json
-iquji-shared-agent --config "$PWD/agents.json" scan
+iquji-community-agent --config "$PWD/agents.json" scan
 ```
 
 To integrate the wire protocol without starting an agent, use [iquji-community-agent-wire](protocol/README.md).
+
+Use the `iquji_shared_agent` module name for the Rust library.
 
 Build and test with Rust 1.97.1 using `cargo test --workspace --locked`. Released under the [MIT License](LICENSE).
 

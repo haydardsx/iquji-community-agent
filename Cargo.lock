@@ -691,18 +691,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "iquji-community-agent-wire"
-version = "0.2.0"
-dependencies = [
- "serde",
- "serde_json",
- "sha2",
- "url",
-]
-
-[[package]]
 name = "iquji-community-agent"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "agent-client-protocol",
  "async-io",
@@ -716,6 +706,16 @@ dependencies = [
  "sha2",
  "toml",
  "tracing",
+]
+
+[[package]]
+name = "iquji-community-agent-wire"
+version = "0.3.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+ "url",
 ]
 
 [[package]]

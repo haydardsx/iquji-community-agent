@@ -213,7 +213,7 @@ fn 配置必须由当前用户私有持有且不能通过符号链接传入() {
 #[test]
 fn 入口不从当前位置或宿主变量猜测配置() {
     let fixture = Fixture::new();
-    let output = std::process::Command::new(env!("CARGO_BIN_EXE_iquji-shared-agent"))
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_iquji-community-agent"))
         .current_dir(&fixture.root)
         .env("SHARED_AGENT_CONFIG", &fixture.config)
         .output()

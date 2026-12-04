@@ -6,7 +6,7 @@ Rust types and validators for agent requests, events, model configuration and pr
 
 ```toml
 [dependencies]
-iquji-community-agent-wire = "=0.2.0"
+iquji-community-agent-wire = "=0.3.0"
 ```
 
 The Rust module is `iquji_agent_wire`. Use `decode_turn_request` to parse incoming requests. Released under the [MIT License](LICENSE).
