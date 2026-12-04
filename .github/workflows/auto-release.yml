@@ -50,7 +50,7 @@ jobs:
     timeout-minutes: 10
     environment: release-control
     permissions:
-      contents: write
+      contents: read
       pull-requests: read
     env:
       TAG: ${{ needs.plan.outputs.tag }}
@@ -80,14 +80,24 @@ jobs:
                   and os.environ["TAG"] == "v" + version):
               raise SystemExit("Release version does not match the merged manifests.")
           PY
+      - id: tag-token
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: iquji-community-agent
+          permission-contents: write
       - name: 创建并回读受保护的版本标签
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.tag-token.outputs.token }}
         run: |
           set -euo pipefail
           api="repos/$GITHUB_REPOSITORY"
           gh api "$api/branches/main" | jq -e --arg head "$GITHUB_SHA" '.protected and .commit.sha == $head' >/dev/null
           ref="refs/tags/$TAG"
+          gh api installation/repositories | jq -e --arg repo "$GITHUB_REPOSITORY" '
+            .total_count == 1 and .repositories[0].full_name == $repo' >/dev/null
           if ! gh api -X POST "$api/git/refs" -f ref="$ref" -f sha="$GITHUB_SHA" >/dev/null; then
             echo "Checking whether the requested tag was already created."
           fi

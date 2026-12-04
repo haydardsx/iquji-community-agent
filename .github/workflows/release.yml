@@ -1,8 +1,6 @@
 name: Community Agent crates.io
 
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
     inputs:
       operation:
