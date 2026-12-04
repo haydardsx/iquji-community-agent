@@ -13,7 +13,7 @@ fn turn_fixture(scenario: &str, timeout: u64, limit: usize) -> Fixture {
     READY.call_once(|| {
         // 单独预热新构建的CLI入口，墙钟回归不混入系统首次可执行扫描。
         assert_eq!(
-            Command::new(env!("CARGO_BIN_EXE_iquji-shared-agent"))
+            Command::new(env!("CARGO_BIN_EXE_iquji-community-agent"))
                 .env_clear()
                 .output()
                 .unwrap()
@@ -35,7 +35,7 @@ fn turn_fixture(scenario: &str, timeout: u64, limit: usize) -> Fixture {
     fixture
 }
 fn command(fixture: &Fixture) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_iquji-shared-agent"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_iquji-community-agent"));
     command
         .args([
             std::ffi::OsStr::new("--config"),
@@ -339,7 +339,7 @@ fn turn_does_not_infer_configuration_or_accept_an_unknown_agent() {
         "request_invalid",
     );
     assert!(!fixture.calls.exists());
-    let output = Command::new(env!("CARGO_BIN_EXE_iquji-shared-agent"))
+    let output = Command::new(env!("CARGO_BIN_EXE_iquji-community-agent"))
         .arg("turn")
         .env_clear()
         .current_dir(&fixture.root)

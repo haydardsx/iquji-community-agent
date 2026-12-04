@@ -28,7 +28,7 @@ impl Fixture {
         static TOOL_WARMUP: std::sync::OnceLock<()> = std::sync::OnceLock::new();
         TOOL_WARMUP.get_or_init(|| {
             // 时序回归从已安装制品开始，避免操作系统首次扫描被计入进程管道监管。
-            let status = Command::new(env!("CARGO_BIN_EXE_iquji-shared-agent"))
+            let status = Command::new(env!("CARGO_BIN_EXE_iquji-community-agent"))
                 .arg("--fixture-warmup")
                 .env_clear()
                 .env("PATH", "/usr/bin:/bin")
@@ -87,7 +87,7 @@ impl Fixture {
     }
 
     pub fn command(&self) -> Command {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_iquji-shared-agent"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_iquji-community-agent"));
         command
             .args([
                 std::ffi::OsStr::new("--config"),

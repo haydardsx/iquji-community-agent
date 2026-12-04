@@ -78,7 +78,7 @@ pub fn invoke_request(
     (result, events.lock().unwrap().clone())
 }
 pub fn command(fixture: &Fixture) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_iquji-shared-agent"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_iquji-community-agent"));
     command
         .args([
             std::ffi::OsStr::new("--config"),

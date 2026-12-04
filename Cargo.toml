@@ -1,6 +1,6 @@
 [package]
 name = "iquji-community-agent"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.97.1"
 publish = ["crates-io"]
@@ -14,11 +14,11 @@ include = ["src/**", "Cargo.toml", "Cargo.lock", "README.md", "README.zh-CN.md",
 name = "iquji_shared_agent"
 
 [[bin]]
-name = "iquji-shared-agent"
+name = "iquji-community-agent"
 path = "src/main.rs"
 
 [dependencies]
-iquji-community-agent-wire = { version = "0.2.0", path = "protocol" }
+iquji-community-agent-wire = { version = "0.3.0", path = "protocol" }
 agent-client-protocol = "=3.3.0"
 async-io = "=2.6.0"
 futures = "=0.3.33"
