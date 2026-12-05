@@ -23,7 +23,11 @@ Build and test with Rust 1.97.1 using `cargo test --workspace --locked`. Release
 
 ## Contributing
 
-Start from the latest `origin/main` on a purpose-named branch such as `feat/agent-discovery`. Use a Conventional Commits type followed by `/` and a topic of lowercase ASCII letters and digits separated by single hyphens. The full name is at most 64 characters.
+For product changes, start from the active `release/X.Y.Z` branch on a purpose-named branch such as `feat/agent-discovery`. Open a pull request to the version branch and wait for its CI checks. Open a second pull request from the version branch to `main` and wait for CI again. Record the version's changes in [CHANGELOG.md](CHANGELOG.md).
+
+Documentation, tests, CI, and repository configuration maintenance can go directly to `main` through a pull request with the required checks. These maintenance merges do not publish a release.
+
+Use a Conventional Commits type followed by `/` and a topic of lowercase ASCII letters and digits separated by single hyphens. The full name is at most 64 characters.
 
 ```sh
 python3 scripts/check_staged.py --install
@@ -31,4 +35,4 @@ python3 scripts/check_staged.py --install
 
 Stage the intended changes, then commit. The installed hook runs the repository's CI commands in a temporary checkout of the staged snapshot. It builds and inspects both crates on your current system. GitHub Actions runs the same package checks on Linux. You can run `python3 scripts/check_staged.py` directly before committing. If you already have hooks, call this command from `pre-commit` and call `python3 .github/scripts/check_subjects.py --commit-message "$1"` from `commit-msg`.
 
-Use `type(scope): describe the change` for each commit and the pull request title. Supported scopes are `agent`, `cli`, `wire`, `protocol`, `config`, `runtime`, `docs`, `deps`, `release`, `ci`, `test`, and `build`. Reviewed commits use the project maintenance identity `IQuji Community <community@iqu.lol>` for both the author and the committer. Open pull requests against `main` and wait for the required checks.
+Use `type(scope): describe the change` for each commit and the pull request title. Supported scopes are `agent`, `cli`, `wire`, `protocol`, `config`, `runtime`, `docs`, `deps`, `release`, `ci`, `test`, and `build`. Reviewed commits use the project maintenance identity `IQuji Community <community@iqu.lol>` for both the author and the committer.
